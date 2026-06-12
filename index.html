@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1628">
+<meta name="description" content="Dasar Hukum Keamanan Penerbangan Indonesia — Flashcard, Kuis & Referensi Cepat">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AvsecReg101">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<title>AvsecReg101</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --blue: #1a3a6e;
+    --sky: #2563eb;
+    --accent: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --muted: #64748b;
+    --white: #ffffff;
+    --card-bg: #111d35;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+
+  /* ── Install Banner ── */
+  #install-banner {
+    display: none;
+    position: fixed;
+    bottom: calc(60px + var(--safe-bottom));
+    left: 1rem; right: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    z-index: 999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    align-items: center;
+    gap: 0.8rem;
+  }
+  #install-banner.show { display: flex; }
+  #install-banner img { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+  #install-banner-text { flex: 1; }
+  #install-banner-text strong { font-size: 0.82rem; display: block; }
+  #install-banner-text span { font-size: 0.72rem; color: var(--muted); }
+  #install-banner-btns { display: flex; gap: 0.5rem; }
+  .install-btn { font-family: inherit; font-size: 0.72rem; font-weight: 700; padding: 0.45rem 0.9rem; border-radius: 8px; border: none; cursor: pointer; }
+  .install-btn.yes { background: var(--accent); color: var(--navy); }
+  .install-btn.no { background: rgba(255,255,255,0.1); color: var(--white); }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0a1628 0%, #1a3a6e 100%);
+    padding: 1.4rem 1.2rem 1.2rem;
+    text-align: center;
+    border-bottom: 2px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before { content: '✈'; position: absolute; font-size: 7rem; opacity: 0.04; top: -1rem; right: 1rem; pointer-events: none; }
+  .header-row { display: flex; align-items: center; justify-content: center; gap: 0.7rem; }
+  .header-icon { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; }
+  .header h1 { font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 800; letter-spacing: -0.5px; }
+  .header h1 span { color: var(--accent); }
+  .header p { color: #94a3b8; font-size: 0.78rem; margin-top: 0.3rem; }
+  .badge-row { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
+  .badge { background: rgba(245,158,11,0.15); border: 1px solid var(--accent); color: var(--accent); padding: 0.18rem 0.7rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .badge.blue { background: rgba(37,99,235,0.15); border-color: var(--sky); color: #93c5fd; }
+
+  /* ── Bottom Nav (mobile) ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0d1f3c;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    z-index: 100;
+    padding-bottom: var(--safe-bottom);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.65rem 0.5rem;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 600;
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item .nav-icon { font-size: 1.25rem; line-height: 1; }
+
+  /* ── Content ── */
+  .content {
+    padding: 1rem 1rem calc(70px + var(--safe-bottom));
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .section-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 0.9rem; }
+
+  /* ── Law Groups ── */
+  .law-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+  .law-group { background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
+  .law-group-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 0.9rem; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .law-group-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .law-group-header h3 { font-size: 0.82rem; font-weight: 700; flex: 1; }
+  .count { background: rgba(255,255,255,0.1); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+  .toggle-icon { font-size: 0.65rem; color: var(--muted); transition: transform 0.25s; }
+  .law-group.open .toggle-icon { transform: rotate(180deg); }
+  .law-items { display: none; padding: 0 0.9rem 0.9rem; }
+  .law-group.open .law-items { display: block; }
+  .law-item { display: flex; gap: 0.7rem; padding: 0.6rem 0.6rem; border-radius: 8px; margin-bottom: 0.35rem; background: rgba(255,255,255,0.03); }
+  .law-item-num { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--accent); font-weight: 600; min-width: 105px; line-height: 1.5; }
+  .law-item-desc { font-size: 0.78rem; color: #cbd5e1; line-height: 1.5; }
+  .g-uu .law-group-icon { background: rgba(59,130,246,0.2); }
+  .g-keppres .law-group-icon { background: rgba(139,92,246,0.2); }
+  .g-pm .law-group-icon { background: rgba(16,185,129,0.2); }
+  .g-km .law-group-icon { background: rgba(245,158,11,0.2); }
+  .g-kp .law-group-icon { background: rgba(239,68,68,0.2); }
+  .g-intl .law-group-icon { background: rgba(20,184,166,0.2); }
+
+  /* ── Flashcard ── */
+  .fc-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+  .fc-info { font-size: 0.73rem; color: var(--muted); }
+  .fc-progress { height: 4px; background: rgba(255,255,255,0.1); border-radius: 999px; margin-bottom: 1rem; overflow: hidden; }
+  .fc-bar { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s; }
+  .fc-filter { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .chip { font-family: inherit; font-size: 0.67rem; font-weight: 700; padding: 0.28rem 0.65rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .chip.active { background: var(--sky); border-color: var(--sky); color: var(--white); }
+  .fc-hint { font-size: 0.67rem; color: var(--muted); text-align: center; margin-bottom: 0.7rem; }
+  .fc-wrapper { perspective: 1200px; margin-bottom: 0.9rem; }
+  .flashcard { width: 100%; min-height: 190px; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4,0.2,0.2,1); border-radius: 16px; -webkit-tap-highlight-color: transparent; }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .fc-face { position: absolute; width: 100%; min-height: 190px; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; padding: 1.4rem; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border: 1px solid rgba(255,255,255,0.08); }
+  .fc-front { background: linear-gradient(135deg, #1a3a6e 0%, #111d35 100%); }
+  .fc-back { background: linear-gradient(135deg, #1a3a6e 0%, #0f2044 100%); transform: rotateY(180deg); border-color: rgba(245,158,11,0.3); }
+  .fc-lbl { font-size: 0.62rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7rem; }
+  .fc-q { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: 600; color: var(--accent); margin-bottom: 0.4rem; line-height: 1.4; }
+  .fc-sub { font-size: 0.7rem; color: var(--muted); }
+  .fc-a { font-size: 0.88rem; font-weight: 600; color: var(--white); line-height: 1.5; }
+  .fc-nav { display: flex; gap: 0.6rem; justify-content: center; }
+
+  /* ── Buttons ── */
+  .btn { font-family: inherit; font-size: 0.77rem; font-weight: 700; padding: 0.55rem 1.1rem; border-radius: 8px; border: none; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+  .btn-out { background: rgba(255,255,255,0.07); color: var(--white); }
+  .btn-out:active { background: rgba(255,255,255,0.14); }
+  .btn-pri { background: var(--accent); color: var(--navy); }
+  .btn-pri:active { background: #fbbf24; }
+  .btn-sm { padding: 0.38rem 0.85rem; font-size: 0.7rem; }
+
+  /* ── Quiz ── */
+  .quiz-start { text-align: center; padding: 1.5rem 0.5rem; }
+  .quiz-start h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .quiz-start p { color: var(--muted); font-size: 0.8rem; margin-bottom: 1.4rem; }
+  .qnum { font-size: 0.68rem; color: var(--muted); font-weight: 700; margin-bottom: 0.4rem; }
+  .qtext { font-size: 0.88rem; font-weight: 700; line-height: 1.5; margin-bottom: 1.1rem; }
+  .opts { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+  .opt { background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.72rem 0.9rem; cursor: pointer; font-family: inherit; font-size: 0.79rem; color: var(--white); text-align: left; transition: all 0.15s; line-height: 1.4; -webkit-tap-highlight-color: transparent; }
+  .opt:active:not(:disabled) { background: rgba(37,99,235,0.25); }
+  .opt.correct { background: rgba(16,185,129,0.15); border-color: var(--green); color: #6ee7b7; }
+  .opt.wrong { background: rgba(239,68,68,0.15); border-color: var(--red); color: #fca5a5; }
+  .opt:disabled { cursor: default; }
+  .fb { padding: 0.75rem; border-radius: 10px; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.9rem; display: none; line-height: 1.5; }
+  .fb.ok { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid var(--green); display: block; }
+  .fb.ng { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid var(--red); display: block; }
+  .score-card { background: var(--card-bg); border-radius: 16px; padding: 2rem 1.2rem; text-align: center; border: 1px solid rgba(255,255,255,0.08); }
+  .score-ring { width: 88px; height: 88px; border-radius: 50%; background: conic-gradient(var(--accent) var(--p,0deg), rgba(255,255,255,0.08) 0); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .score-inner { width: 70px; height: 70px; background: var(--card-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+
+  /* ── Cheat Sheet ── */
+  .cs { display: flex; flex-direction: column; gap: 0.65rem; }
+  .cs-row { display: flex; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,0.07); }
+  .cs-k { background: rgba(245,158,11,0.1); border-right: 1px solid rgba(245,158,11,0.2); padding: 0.6rem 0.7rem; min-width: 120px; font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; font-weight: 600; color: var(--accent); line-height: 1.5; display: flex; align-items: center; }
+  .cs-v { background: rgba(255,255,255,0.03); padding: 0.6rem 0.7rem; font-size: 0.76rem; color: #cbd5e1; line-height: 1.5; flex: 1; display: flex; align-items: center; }
+  .cs-sec { font-size: 0.62rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 0.7rem 0 0.3rem; }
+
+  @media (min-width: 600px) {
+    .bottom-nav { display: none; }
+    .content { padding-bottom: 2rem; }
+    .top-tabs { display: flex !important; }
+  }
+  .top-tabs {
+    display: none;
+    justify-content: center;
+    gap: 0;
+    padding: 0.8rem 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    overflow-x: auto;
+  }
+  .top-tab { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.55rem 1rem; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; }
+  .top-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- Install Banner -->
+<div id="install-banner">
+  <img src="icon-192.png" alt="icon">
+  <div id="install-banner-text">
+    <strong>Pasang AvsecReg101</strong>
+    <span>Akses offline tanpa browser</span>
+  </div>
+  <div id="install-banner-btns">
+    <button class="install-btn yes" id="install-yes">Pasang</button>
+    <button class="install-btn no" id="install-no">✕</button>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-row">
+    <img src="icon-192.png" class="header-icon" alt="AvsecReg101">
+    <h1>Avsec<span>Reg</span>101</h1>
+  </div>
+  <p>Dasar Hukum Keamanan Penerbangan Indonesia</p>
+  <div class="badge-row">
+    <span class="badge">Nasional</span>
+    <span class="badge blue">ICAO</span>
+    <span class="badge">Offline Ready</span>
+  </div>
+</div>
+
+<!-- Top Tabs (desktop) -->
+<div class="top-tabs">
+  <button class="top-tab active" onclick="switchTab('overview',this)">📋 Ringkasan</button>
+  <button class="top-tab" onclick="switchTab('flashcard',this)">🃏 Flashcard</button>
+  <button class="top-tab" onclick="switchTab('quiz',this)">🎯 Kuis</button>
+  <button class="top-tab" onclick="switchTab('cheatsheet',this)">📌 Cheat Sheet</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+<!-- ═══ RINGKASAN ═══ -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="section-title">Semua Regulasi — Ketuk untuk Buka/Tutup</div>
+  <div class="law-grid">
+
+    <div class="law-group g-uu open">
+      <div class="law-group-header" onclick="toggleGroup(this)">
+        <div class="law-group-icon">⚖️</div>
+        <h3>Undang-Undang (UU)</h3><span class="count">2</span><span class="toggle-icon">▼</span>
+      </div>
+      <div class="law-items">
+        <div class="law-item"><div class="law-item-num">UU No.1/2009</div><div class="law-item-desc">Penerbangan — Regulasi induk industri penerbangan nasional</div></div>
+        <div class="law-item"><div class="law-item-num">UU No.6/2023</div><div class="law-item-desc">Penetapan Perppu Cipta Kerja menjadi Undang-Undang</div></div>
+      </div>
+    </div>
+
+    <div class="law-group g-keppres">
+      <div class="law-group-header" onclick="toggleGroup(this)">
+        <div class="law-group-icon">🏛️</div>
+        <h3>Keputusan Presiden (Keppres)</h3><span class="count">1</span><span class="toggle-icon">▼</span>
+      </div>
+      <div class="law-items">
+        <div class="law-item"><div class="law-item-num">Keppres 63/2004</div><div class="law-item-desc">Pengamanan Obyek Vital Nasional</div></div>
+      </div>
+    </div>
+
+    <div class="law-group g-pm">
+      <div class="law-group-header" onclick="toggleGroup(this)">
+        <div class="law-group-icon">📜</div>
+        <h3>Peraturan Menhub (PM)</h3><span class="count">5</span><span class="toggle-icon">▼</span>
+      </div>
+      <div class="law-items">
+        <div class="law-item"><div class="law-item-num">PM 33/2015</div><div class="law-item-desc">Access Control ke Daerah Keamanan Terbatas di Bandar Udara</div></div>
+        <div class="law-item"><div class="law-item-num">PM 167/2015</div><div class="law-item-desc">Perubahan atas PM 33/2015 (Access Control)</div></div>
+        <div class="law-item"><div class="law-item-num">PM 140/2015</div><div class="law-item-desc">Program Penanggulangan Keadaan Darurat Keamanan Penerbangan Nasional</div></div>
+        <div class="law-item"><div class="law-item-num">PM 9/2024</div><div class="law-item-desc">Keamanan Penerbangan Nasional</div></div>
+        <div class="law-item"><div class="law-item-num">PM 10/2024</div><div class="law-item-desc">Program Fasilitasi (FAL) Udara Nasional</div></div>
+      </div>
+    </div>
+
+    <div class="law-group g-km">
+      <div class="law-group-header" onclick="toggleGroup(this)">
+        <div class="law-group-icon">📋</div>
+        <h3>Keputusan Menhub (KM) 2024</h3><span class="count">4</span><span class="toggle-icon">▼</span>
+      </div>
+      <div class="law-items">
+        <div class="law-item"><div class="law-item-num">KM 31/2024</div><div class="law-item-desc">Penetapan Bandar Udara Internasional</div></div>
+        <div class="law-item"><div class="law-item-num">KM 36/2024</div><div class="law-item-desc">Program Pengawasan Keamanan Penerbangan Nasional</div></div>
+        <div class="law-item"><div class="law-item-num">KM 39/2024</div><div class="law-item-desc">Program Keamanan Penerbangan Nasional</div></div>
+        <div class="law-item"><div class="law-item-num">KM 40/2024</div><div class="law-item-desc">Program Pendidikan dan Pelatihan Keamanan Penerbangan Nasional</div></div>
+      </div>
+    </div>
+
+    <div class="law-group g-kp">
+      <div class="law-group-header" onclick="toggleGroup(this)">
+        <div class="law-group-icon">📂</div>
+        <h3>Peraturan / Keputusan Dirjen (KP / PR)</h3><span class="count">23</span><span class="toggle-icon">▼</span>
+      </div>
+      <div class="law-items">
+        <div class="law-item"><div class="law-item-num">KP 214/2014</div><div class="law-item-desc">Pedoman Pengoperasian, Pemeliharaan, dan Pelaporan Fasilitas Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">KP 120/2017</div><div class="law-item-desc">Pedoman Penyusunan Program Pengawasan dan Investigasi Keamanan Penerbangan Internal</div></div>
+        <div class="law-item"><div class="law-item-num">KP 138/2018</div><div class="law-item-desc">Sertifikasi Fasilitas Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">KP 270/2020</div><div class="law-item-desc">Penilaian Kerentanan (Vulnerability Assessment) terhadap Ancaman MANPADS</div></div>
+        <div class="law-item"><div class="law-item-num">KP 55/2021</div><div class="law-item-desc">Pelaksanaan Budaya Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">KP 207/2021</div><div class="law-item-desc">Identifikasi Data dan Sistem Elektronik Penerbangan yang Bersifat Kritis</div></div>
+        <div class="law-item"><div class="law-item-num">PR 27/2022</div><div class="law-item-desc">Pendelegasian Penerbitan Pas Bandar Udara</div></div>
+        <div class="law-item"><div class="law-item-num">PR 12/2023</div><div class="law-item-desc">Lisensi Instruktur Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 13/2023</div><div class="law-item-desc">Komite Keamanan Bandar Udara</div></div>
+        <div class="law-item"><div class="law-item-num">PR 22/2023</div><div class="law-item-desc">Program dan Latihan Penanggulangan Keadaan Darurat Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 24/2023</div><div class="law-item-desc">Penanganan Informasi Keamanan Penerbangan Sensitif</div></div>
+        <div class="law-item"><div class="law-item-num">PR 12 DJPU/2024</div><div class="law-item-desc">Spesifikasi Teknis Fasilitas Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 13 DJPU/2024</div><div class="law-item-desc">Pendidikan dan Pelatihan Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 14/2024</div><div class="law-item-desc">Standar Peralatan Pemeriksa (SSR) Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 16 DJPU/2024</div><div class="law-item-desc">Manajemen Risiko Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 17 DJPU/2024</div><div class="law-item-desc">Pengawasan Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 18 DJPU/2024</div><div class="law-item-desc">Investigasi dan Penilaian Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 19 DJPU/2024</div><div class="law-item-desc">Standar Kelaikan Fasilitas Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 20 DJPU/2024</div><div class="law-item-desc">Lisensi Personel Pengamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 21 DJPU/2024</div><div class="law-item-desc">Nilai Batas Implementasi Efektif (EI)</div></div>
+        <div class="law-item"><div class="law-item-num">PR 22 DJPU/2024</div><div class="law-item-desc">Penilaian Ancaman Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 23 DJPU/2024</div><div class="law-item-desc">Penyusunan dan Pengesahan Program Keamanan Penerbangan</div></div>
+        <div class="law-item"><div class="law-item-num">PR 24 DJPU/2024</div><div class="law-item-desc">Penyusunan Materi Ajar, Lesson Plan, dan Modul Pelatihan</div></div>
+      </div>
+    </div>
+
+    <div class="law-group g-intl">
+      <div class="law-group-header" onclick="toggleGroup(this)">
+        <div class="law-group-icon">🌐</div>
+        <h3>Internasional (ICAO)</h3><span class="count">4</span><span class="toggle-icon">▼</span>
+      </div>
+      <div class="law-items">
+        <div class="law-item"><div class="law-item-num">Annex 17</div><div class="law-item-desc">Safeguarding International Civil Aviation Against Acts of Unlawful Interference</div></div>
+        <div class="law-item"><div class="law-item-num">ICAO Doc 8973</div><div class="law-item-desc">Aviation Security Manual</div></div>
+        <div class="law-item"><div class="law-item-num">Annex 18</div><div class="law-item-desc">Safe Transport of Dangerous Goods by Air</div></div>
+        <div class="law-item"><div class="law-item-num">ICAO Doc 9284</div><div class="law-item-desc">Technical Instructions for the Safe Transport of Dangerous Goods by Air</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ FLASHCARD ═══ -->
+<div id="tab-flashcard" class="tab-panel">
+  <div class="section-title">Flashcard — Ketuk Kartu untuk Balik</div>
+  <div class="fc-filter">
+    <button class="chip active" onclick="filterFC('all',this)">Semua</button>
+    <button class="chip" onclick="filterFC('uu',this)">UU</button>
+    <button class="chip" onclick="filterFC('pm',this)">Permenhub</button>
+    <button class="chip" onclick="filterFC('km',this)">KM</button>
+    <button class="chip" onclick="filterFC('kp',this)">Dirjen</button>
+    <button class="chip" onclick="filterFC('intl',this)">ICAO</button>
+  </div>
+  <div class="fc-progress"><div class="fc-bar" id="fc-bar" style="width:0%"></div></div>
+  <div class="fc-controls">
+    <span class="fc-info" id="fc-counter">Kartu 1 dari 31</span>
+    <button class="btn btn-out btn-sm" onclick="shuffleFC()">🔀 Acak</button>
+  </div>
+  <div class="fc-hint">👆 Ketuk kartu untuk lihat jawaban</div>
+  <div class="fc-wrapper">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="fc-face fc-front">
+        <div class="fc-lbl">Peraturan ini mengatur tentang…</div>
+        <div class="fc-q" id="fc-q"></div>
+        <div class="fc-sub" id="fc-sub"></div>
+      </div>
+      <div class="fc-face fc-back">
+        <div class="fc-lbl">✅ Nomor Regulasi</div>
+        <div class="fc-a" id="fc-a"></div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button class="btn btn-out" onclick="prevFC()">← Sebelumnya</button>
+    <button class="btn btn-pri" onclick="nextFC()">Berikutnya →</button>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div id="tab-quiz" class="tab-panel">
+  <div id="q-start" class="quiz-start">
+    <div style="font-size:2.8rem;margin-bottom:0.5rem;">🎯</div>
+    <h2>Uji Pengetahuanmu!</h2>
+    <p>10 soal pilihan ganda acak dari bank pertanyaan Dasar Hukum Keamanan Penerbangan</p>
+    <button class="btn btn-pri" style="font-size:0.88rem;padding:0.7rem 2rem;" onclick="startQuiz()">Mulai Kuis</button>
+  </div>
+  <div id="q-game" style="display:none;">
+    <div class="fc-progress"><div class="fc-bar" id="q-bar" style="width:0%"></div></div>
+    <div class="qnum" id="q-num"></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="opts" id="q-opts"></div>
+    <div class="fb" id="q-fb"></div>
+    <div style="text-align:right;"><button class="btn btn-pri" id="q-next" style="display:none;" onclick="nextQ()">Lanjut →</button></div>
+  </div>
+  <div id="q-result" style="display:none;">
+    <div class="score-card">
+      <div class="score-ring" id="score-ring"><div class="score-inner" id="score-num"></div></div>
+      <div style="font-size:1rem;font-weight:700;margin-bottom:0.3rem;" id="score-lbl"></div>
+      <div style="font-size:0.77rem;color:var(--muted);margin-bottom:1.4rem;" id="score-sub"></div>
+      <button class="btn btn-pri" onclick="restartQuiz()">🔄 Coba Lagi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHEAT SHEET ═══ -->
+<div id="tab-cheatsheet" class="tab-panel">
+  <div class="section-title">Cheat Sheet — Rangkuman Cepat</div>
+  <div class="cs">
+    <div class="cs-sec">📌 FONDASI UTAMA</div>
+    <div class="cs-row"><div class="cs-k">UU 1/2009</div><div class="cs-v">Penerbangan (Induk semua aturan)</div></div>
+    <div class="cs-row"><div class="cs-k">UU 6/2023</div><div class="cs-v">Cipta Kerja → Penerbangan</div></div>
+    <div class="cs-row"><div class="cs-k">Keppres 63/2004</div><div class="cs-v">Obyek Vital Nasional</div></div>
+    <div class="cs-sec">📋 PERMENHUB 2015</div>
+    <div class="cs-row"><div class="cs-k">PM 33/2015</div><div class="cs-v">Access Control Daerah Terbatas</div></div>
+    <div class="cs-row"><div class="cs-k">PM 167/2015</div><div class="cs-v">Perubahan PM 33/2015</div></div>
+    <div class="cs-row"><div class="cs-k">PM 140/2015</div><div class="cs-v">Penanggulangan Darurat Keamanan</div></div>
+    <div class="cs-sec">📋 PERMENHUB 2024</div>
+    <div class="cs-row"><div class="cs-k">PM 9/2024</div><div class="cs-v">Keamanan Penerbangan Nasional</div></div>
+    <div class="cs-row"><div class="cs-k">PM 10/2024</div><div class="cs-v">Program FAL Udara Nasional</div></div>
+    <div class="cs-sec">📋 KM 2024 → 31, 36, 39, 40</div>
+    <div class="cs-row"><div class="cs-k">KM 31/2024</div><div class="cs-v">Penetapan Bandara Internasional</div></div>
+    <div class="cs-row"><div class="cs-k">KM 36/2024</div><div class="cs-v">Program Pengawasan Keamanan</div></div>
+    <div class="cs-row"><div class="cs-k">KM 39/2024</div><div class="cs-v">Program Keamanan Penerbangan Nasional</div></div>
+    <div class="cs-row"><div class="cs-k">KM 40/2024</div><div class="cs-v">Program Diklat Keamanan Penerbangan</div></div>
+    <div class="cs-sec">📂 DIRJEN KP (urut tahun)</div>
+    <div class="cs-row"><div class="cs-k">KP 214/2014</div><div class="cs-v">Operasi, Pemeliharaan & Pelaporan Fasilitas</div></div>
+    <div class="cs-row"><div class="cs-k">KP 120/2017</div><div class="cs-v">Pedoman Pengawasan & Investigasi Internal</div></div>
+    <div class="cs-row"><div class="cs-k">KP 138/2018</div><div class="cs-v">Sertifikasi Fasilitas Keamanan</div></div>
+    <div class="cs-row"><div class="cs-k">KP 270/2020</div><div class="cs-v">Vulnerability Assessment MANPADS</div></div>
+    <div class="cs-row"><div class="cs-k">KP 55/2021</div><div class="cs-v">Budaya Keamanan Penerbangan</div></div>
+    <div class="cs-row"><div class="cs-k">KP 207/2021</div><div class="cs-v">Sistem Elektronik Kritis</div></div>
+    <div class="cs-sec">📂 DIRJEN PR 2022–2023</div>
+    <div class="cs-row"><div class="cs-k">PR 27/2022</div><div class="cs-v">Pas Bandar Udara</div></div>
+    <div class="cs-row"><div class="cs-k">PR 12/2023</div><div class="cs-v">Lisensi Instruktur Keamanan</div></div>
+    <div class="cs-row"><div class="cs-k">PR 13/2023</div><div class="cs-v">Komite Keamanan Bandar Udara</div></div>
+    <div class="cs-row"><div class="cs-k">PR 22/2023</div><div class="cs-v">Program & Latihan Darurat</div></div>
+    <div class="cs-row"><div class="cs-k">PR 24/2023</div><div class="cs-v">Informasi Keamanan Sensitif</div></div>
+    <div class="cs-sec">📂 DIRJEN PR DJPU 2024 (12–24)</div>
+    <div class="cs-row"><div class="cs-k">PR 12 DJPU</div><div class="cs-v">Spesifikasi Teknis Fasilitas</div></div>
+    <div class="cs-row"><div class="cs-k">PR 13 DJPU</div><div class="cs-v">Diklat Keamanan Penerbangan</div></div>
+    <div class="cs-row"><div class="cs-k">PR 14</div><div class="cs-v">Standar Peralatan Pemeriksa (SSR)</div></div>
+    <div class="cs-row"><div class="cs-k">PR 16 DJPU</div><div class="cs-v">Manajemen Risiko</div></div>
+    <div class="cs-row"><div class="cs-k">PR 17 DJPU</div><div class="cs-v">Pengawasan Keamanan</div></div>
+    <div class="cs-row"><div class="cs-k">PR 18 DJPU</div><div class="cs-v">Investigasi & Penilaian</div></div>
+    <div class="cs-row"><div class="cs-k">PR 19 DJPU</div><div class="cs-v">Standar Kelaikan Fasilitas</div></div>
+    <div class="cs-row"><div class="cs-k">PR 20 DJPU</div><div class="cs-v">Lisensi Personel Pengamanan</div></div>
+    <div class="cs-row"><div class="cs-k">PR 21 DJPU</div><div class="cs-v">Nilai Batas EI</div></div>
+    <div class="cs-row"><div class="cs-k">PR 22 DJPU</div><div class="cs-v">Penilaian Ancaman</div></div>
+    <div class="cs-row"><div class="cs-k">PR 23 DJPU</div><div class="cs-v">Penyusunan & Pengesahan Program</div></div>
+    <div class="cs-row"><div class="cs-k">PR 24 DJPU</div><div class="cs-v">Materi Ajar & Modul Pelatihan</div></div>
+    <div class="cs-sec">🌐 ICAO</div>
+    <div class="cs-row"><div class="cs-k">Annex 17</div><div class="cs-v">Aviation Security</div></div>
+    <div class="cs-row"><div class="cs-k">Doc 8973</div><div class="cs-v">Aviation Security Manual</div></div>
+    <div class="cs-row"><div class="cs-k">Annex 18</div><div class="cs-v">Dangerous Goods by Air</div></div>
+    <div class="cs-row"><div class="cs-k">Doc 9284</div><div class="cs-v">Technical Instructions Dangerous Goods</div></div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<!-- Bottom Nav (mobile) -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-overview" onclick="switchTab('overview',null,this)"><span class="nav-icon">📋</span>Ringkasan</button>
+  <button class="nav-item" id="nav-flashcard" onclick="switchTab('flashcard',null,this)"><span class="nav-icon">🃏</span>Flashcard</button>
+  <button class="nav-item" id="nav-quiz" onclick="switchTab('quiz',null,this)"><span class="nav-icon">🎯</span>Kuis</button>
+  <button class="nav-item" id="nav-cheatsheet" onclick="switchTab('cheatsheet',null,this)"><span class="nav-icon">📌</span>Cheat Sheet</button>
+</nav>
+
+<script>
+// ── Tab switching ──
+function switchTab(id, topBtn, navBtn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.top-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (topBtn) topBtn.classList.add('active');
+  const nb = document.getElementById('nav-' + id);
+  if (nb) nb.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── Accordion ──
+function toggleGroup(h) { h.parentElement.classList.toggle('open'); }
+
+// ── Handle deep link via ?tab= ──
+(function() {
+  const p = new URLSearchParams(location.search).get('tab');
+  if (p) { switchTab(p); }
+})();
+
+// ── Flashcard data ──
+const ALL_CARDS = [
+  {q:'UU No. 1 Tahun 2009', a:'Penerbangan', cat:'uu'},
+  {q:'UU No. 6 Tahun 2023', a:'Penetapan Perppu Cipta Kerja menjadi Undang-Undang', cat:'uu'},
+  {q:'Keppres No. 63 Tahun 2004', a:'Pengamanan Obyek Vital Nasional', cat:'pm'},
+  {q:'PM No. 33 Tahun 2015', a:'Access Control ke Daerah Keamanan Terbatas di Bandar Udara', cat:'pm'},
+  {q:'PM No. 167 Tahun 2015', a:'Perubahan atas PM 33/2015 (Access Control)', cat:'pm'},
+  {q:'PM No. 140 Tahun 2015', a:'Program Penanggulangan Keadaan Darurat Keamanan Penerbangan Nasional', cat:'pm'},
+  {q:'PM No. 9 Tahun 2024', a:'Keamanan Penerbangan Nasional', cat:'pm'},
+  {q:'PM No. 10 Tahun 2024', a:'Program Fasilitasi (FAL) Udara Nasional', cat:'pm'},
+  {q:'KM No. 31 Tahun 2024', a:'Penetapan Bandar Udara Internasional', cat:'km'},
+  {q:'KM No. 36 Tahun 2024', a:'Program Pengawasan Keamanan Penerbangan Nasional', cat:'km'},
+  {q:'KM No. 39 Tahun 2024', a:'Program Keamanan Penerbangan Nasional', cat:'km'},
+  {q:'KM No. 40 Tahun 2024', a:'Program Pendidikan dan Pelatihan Keamanan Penerbangan Nasional', cat:'km'},
+  {q:'KP 214 Tahun 2014', a:'Pedoman Pengoperasian, Pemeliharaan, dan Pelaporan Fasilitas Keamanan', cat:'kp'},
+  {q:'KP 120 Tahun 2017', a:'Pedoman Penyusunan Program Pengawasan dan Investigasi Internal', cat:'kp'},
+  {q:'KP 138 Tahun 2018', a:'Sertifikasi Fasilitas Keamanan Penerbangan', cat:'kp'},
+  {q:'KP 270 Tahun 2020', a:'Vulnerability Assessment terhadap Ancaman MANPADS', cat:'kp'},
+  {q:'KP 55 Tahun 2021', a:'Pelaksanaan Budaya Keamanan Penerbangan', cat:'kp'},
+  {q:'KP 207 Tahun 2021', a:'Identifikasi Data dan Sistem Elektronik Penerbangan yang Bersifat Kritis', cat:'kp'},
+  {q:'PR 27 Tahun 2022', a:'Pendelegasian Penerbitan Pas Bandar Udara', cat:'kp'},
+  {q:'PR 12 Tahun 2023', a:'Lisensi Instruktur Keamanan Penerbangan', cat:'kp'},
+  {q:'PR 13 Tahun 2023', a:'Komite Keamanan Bandar Udara', cat:'kp'},
+  {q:'PR 22 Tahun 2023', a:'Program dan Latihan Penanggulangan Keadaan Darurat Keamanan', cat:'kp'},
+  {q:'PR 24 Tahun 2023', a:'Penanganan Informasi Keamanan Penerbangan Sensitif', cat:'kp'},
+  {q:'PR 14 Tahun 2024 (Dirjen)', a:'Standar Peralatan Pemeriksa (SSR) Keamanan Penerbangan', cat:'kp'},
+  {q:'PR 16 DJPU Tahun 2024', a:'Manajemen Risiko Keamanan Penerbangan', cat:'kp'},
+  {q:'PR 20 DJPU Tahun 2024', a:'Lisensi Personel Pengamanan Penerbangan', cat:'kp'},
+  {q:'PR 21 DJPU Tahun 2024', a:'Nilai Batas Implementasi Efektif (EI)', cat:'kp'},
+  {q:'Annex 17 ICAO', a:'Safeguarding International Civil Aviation Against Acts of Unlawful Interference', cat:'intl'},
+  {q:'ICAO Document 8973', a:'Aviation Security Manual', cat:'intl'},
+  {q:'Annex 18 ICAO', a:'Safe Transport of Dangerous Goods by Air', cat:'intl'},
+  {q:'ICAO Document 9284', a:'Technical Instructions for the Safe Transport of Dangerous Goods by Air', cat:'intl'},
+];
+const CAT_LABEL = {uu:'Undang-Undang',pm:'Permenhub / Keppres',km:'Keputusan Menhub',kp:'Peraturan Dirjen',intl:'ICAO / Internasional'};
+
+let fcDeck=[...ALL_CARDS], fcIdx=0;
+
+function filterFC(cat,btn){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  fcDeck = cat==='all'?[...ALL_CARDS]:ALL_CARDS.filter(c=>c.cat===cat);
+  fcIdx=0; renderFC();
+}
+function renderFC(){
+  const c=fcDeck[fcIdx];
+  document.getElementById('fc-q').textContent=c.q;
+  document.getElementById('fc-a').textContent=c.a;
+  document.getElementById('fc-sub').textContent=CAT_LABEL[c.cat]||'';
+  document.getElementById('fc-counter').textContent=`Kartu ${fcIdx+1} dari ${fcDeck.length}`;
+  document.getElementById('fc-bar').style.width=`${((fcIdx+1)/fcDeck.length)*100}%`;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard(){ document.getElementById('flashcard').classList.toggle('flipped'); }
+function nextFC(){ fcIdx=(fcIdx+1)%fcDeck.length; renderFC(); }
+function prevFC(){ fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length; renderFC(); }
+function shuffleFC(){
+  for(let i=fcDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcDeck[i],fcDeck[j]]=[fcDeck[j],fcDeck[i]];}
+  fcIdx=0; renderFC();
+}
+renderFC();
+
+// ── Quiz ──
+const QUIZ_POOL = [
+  {q:'UU mana yang menjadi dasar hukum UTAMA penerbangan Indonesia?',a:0,opts:['UU No. 1 Tahun 2009','UU No. 6 Tahun 2023','Keppres 63/2004','PM No. 9/2024'],exp:'UU No. 1 Tahun 2009 adalah regulasi induk yang mengatur Penerbangan di Indonesia.'},
+  {q:'PM mana yang mengatur Access Control ke Daerah Keamanan Terbatas di Bandara?',a:0,opts:['PM No. 33 Tahun 2015','PM No. 9 Tahun 2024','PM No. 140 Tahun 2015','KM No. 39/2024'],exp:'PM No. 33 Tahun 2015 mengatur Pengendalian Jalan Masuk (Access Control).'},
+  {q:'KM No. 40 Tahun 2024 mengatur tentang apa?',a:1,opts:['Penetapan Bandar Udara Internasional','Program Diklat Keamanan Penerbangan Nasional','Program Pengawasan Keamanan','Program Keamanan Penerbangan Nasional'],exp:'KM No. 40/2024 adalah Program Pendidikan dan Pelatihan Keamanan Penerbangan Nasional.'},
+  {q:'ICAO Annex 17 berisi tentang?',a:2,opts:['Aviation Security Manual','Transport of Dangerous Goods','Safeguarding International Civil Aviation Against Unlawful Interference','Technical Instructions Dangerous Goods'],exp:'Annex 17 adalah standar keamanan penerbangan sipil internasional dari gangguan melawan hukum.'},
+  {q:'Vulnerability Assessment terhadap ancaman MANPADS diatur dalam?',a:3,opts:['KP 55/2021','KP 207/2021','KP 138/2018','KP 270/2020'],exp:'KP 270 Tahun 2020 mengatur Penilaian Kerentanan terhadap ancaman MANPADS.'},
+  {q:'Komite Keamanan Bandar Udara diatur dalam?',a:1,opts:['PR 12/2023','PR 13/2023','PR 22/2023','PR 24/2023'],exp:'PR 13 Tahun 2023 mengatur Komite Keamanan Bandar Udara.'},
+  {q:'Program FAL (Fasilitasi) Udara Nasional diatur oleh?',a:0,opts:['PM No. 10 Tahun 2024','PM No. 9 Tahun 2024','KM No. 31/2024','KM No. 36/2024'],exp:'PM No. 10 Tahun 2024 mengatur Program Fasilitasi (FAL) Udara Nasional.'},
+  {q:'ICAO Document mana yang berisi Aviation Security Manual?',a:2,opts:['Doc 9284','Annex 18','Doc 8973','Annex 17'],exp:'ICAO Document 8973 adalah Aviation Security Manual.'},
+  {q:'Lisensi Instruktur Keamanan Penerbangan diatur dalam?',a:0,opts:['PR 12 Tahun 2023','PR 13 Tahun 2023','PR 20 DJPU/2024','KP 214/2014'],exp:'PR 12 Tahun 2023 mengatur Lisensi Instruktur Keamanan Penerbangan.'},
+  {q:'Manajemen Risiko Keamanan Penerbangan diatur dalam?',a:3,opts:['PR 14 DJPU/2024','PR 17 DJPU/2024','PR 19 DJPU/2024','PR 16 DJPU/2024'],exp:'PR 16 DJPU Tahun 2024 mengatur Manajemen Risiko Keamanan Penerbangan.'},
+  {q:'Sertifikasi Fasilitas Keamanan Penerbangan diatur dalam?',a:1,opts:['KP 120/2017','KP 138/2018','KP 214/2014','KP 55/2021'],exp:'KP 138 Tahun 2018 mengatur Sertifikasi Fasilitas Keamanan Penerbangan.'},
+  {q:'Keppres No. 63 Tahun 2004 membahas tentang?',a:2,opts:['Penerbangan Nasional','Keamanan Bandara','Pengamanan Obyek Vital Nasional','Cipta Kerja'],exp:'Keppres No. 63/2004 adalah tentang Pengamanan Obyek Vital Nasional.'},
+  {q:'KM No. berapa yang menetapkan Bandar Udara Internasional?',a:0,opts:['KM 31/2024','KM 36/2024','KM 39/2024','KM 40/2024'],exp:'KM No. 31 Tahun 2024 menetapkan status Bandar Udara Internasional.'},
+  {q:'Standar Peralatan Pemeriksa (SSR) Keamanan Penerbangan diatur dalam?',a:2,opts:['PR 12 DJPU/2024','PR 13 DJPU/2024','PR 14/2024','PR 16 DJPU/2024'],exp:'PR 14 Tahun 2024 mengatur Standar Peralatan Pemeriksa (SSR).'},
+  {q:'Penanganan Informasi Keamanan Penerbangan Sensitif diatur oleh?',a:3,opts:['PR 12/2023','PR 13/2023','PR 22/2023','PR 24/2023'],exp:'PR 24 Tahun 2023 mengatur Penanganan Informasi Keamanan Penerbangan Sensitif.'},
+];
+
+let qQs=[], qCur=0, qScore=0, qAnswered=false;
+function startQuiz(){
+  qQs=[...QUIZ_POOL].sort(()=>Math.random()-0.5).slice(0,10);
+  qCur=0; qScore=0;
+  document.getElementById('q-start').style.display='none';
+  document.getElementById('q-result').style.display='none';
+  document.getElementById('q-game').style.display='block';
+  showQ();
+}
+function showQ(){
+  qAnswered=false;
+  const q=qQs[qCur];
+  document.getElementById('q-num').textContent=`Soal ${qCur+1} dari ${qQs.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-bar').style.width=`${(qCur/qQs.length)*100}%`;
+  document.getElementById('q-fb').className='fb';
+  document.getElementById('q-fb').textContent='';
+  document.getElementById('q-next').style.display='none';
+  const el=document.getElementById('q-opts');
+  el.innerHTML='';
+  q.opts.map((o,i)=>({o,i})).sort(()=>Math.random()-0.5).forEach(({o,i})=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=o;
+    b.onclick=()=>selectQ(i,b,q);
+    el.appendChild(b);
+  });
+}
+function selectQ(idx,btn,q){
+  if(qAnswered)return; qAnswered=true;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('q-fb');
+  if(idx===q.a){ btn.classList.add('correct'); fb.className='fb ok'; fb.textContent='✅ Benar! '+q.exp; qScore++; }
+  else { btn.classList.add('wrong'); fb.className='fb ng'; fb.textContent='❌ Salah. '+q.exp;
+    document.querySelectorAll('.opt').forEach(b=>{ if(b.textContent===q.opts[q.a])b.classList.add('correct'); }); }
+  document.getElementById('q-next').style.display='inline-block';
+}
+function nextQ(){ qCur++; if(qCur>=qQs.length)showResult(); else showQ(); }
+function showResult(){
+  document.getElementById('q-game').style.display='none';
+  document.getElementById('q-result').style.display='block';
+  const pct=Math.round((qScore/qQs.length)*100);
+  document.getElementById('score-ring').style.setProperty('--p',`${pct*3.6}deg`);
+  document.getElementById('score-num').textContent=`${qScore}/${qQs.length}`;
+  const rows=[[90,'🏆 Luar Biasa!','Kamu sangat menguasai materi ini!'],[70,'👍 Bagus!','Tinggal sedikit lagi sempurna!'],[50,'📚 Perlu Belajar Lagi','Review flashcard dulu, lalu coba lagi.'],[0,'💪 Jangan Menyerah!','Baca cheat sheet, kemudian coba kembali.']];
+  const [,l,s]=rows.find(([m])=>pct>=m);
+  document.getElementById('score-lbl').textContent=l;
+  document.getElementById('score-sub').textContent=s;
+}
+function restartQuiz(){ document.getElementById('q-result').style.display='none'; document.getElementById('q-start').style.display='block'; }
+
+// ── PWA: Service Worker ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW failed:', e));
+  });
+}
+
+// ── PWA: Install prompt ──
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-yes').addEventListener('click', async () => {
+  document.getElementById('install-banner').classList.remove('show');
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+});
+document.getElementById('install-no').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt = null;
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+</script>
+</body>
+</html>
